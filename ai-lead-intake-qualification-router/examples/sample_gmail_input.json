@@ -1,0 +1,14 @@
+{
+  "messageId": "18f-gmail-placeholder",
+  "threadId": "18f-thread-placeholder",
+  "from": {
+    "value": [
+      {
+        "address": "john.doe@example.com",
+        "name": "John Doe"
+      }
+    ]
+  },
+  "subject": "Automation support enquiry",
+  "textPlain": "Our team is comparing providers for a customer onboarding automation project. Could someone discuss scope and likely implementation stages?"
+}

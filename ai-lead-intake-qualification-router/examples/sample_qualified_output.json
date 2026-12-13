@@ -1,0 +1,54 @@
+{
+  "lead_id": "lead_ZGVtby1sZWFkLTAwMQ",
+  "source": "webhook",
+  "email": "john.doe@example.com",
+  "company": "Northstar Manufacturing",
+  "duplicate_check": {
+    "is_duplicate": false,
+    "matched_record_id": null,
+    "match_basis": "normalised_email"
+  },
+  "qualification": {
+    "intent": "sales",
+    "intent_confidence": 0.97,
+    "qualification_score": 88,
+    "qualification_band": "high",
+    "qualification_reasons": [
+      "Clear operational need",
+      "Approved pilot budget",
+      "Near-term timeframe",
+      "Decision-maker job title"
+    ],
+    "extracted": {
+      "budget": "Approved, amount not supplied",
+      "timeframe": "This quarter",
+      "need": "Automate lead handling across three regional teams",
+      "authority_signal": "Operations Director",
+      "location": ""
+    },
+    "recommended_route": "sales_priority",
+    "response_subject": "Re: Lead handling automation pilot",
+    "response_body": "Thanks for getting in touch. Your proposed pilot sounds well suited to an initial discovery conversation. A member of the team will follow up to understand the current process, integrations and success measures.",
+    "requires_human_review": false
+  },
+  "storage": {
+    "status": "stored_demo",
+    "provider": "placeholder_replace_with_airtable_or_postgres",
+    "record_id": "rec_lead_ZGVtby1sZWFkLTAwMQ"
+  },
+  "actions": {
+    "slack": {
+      "status": "prepared_demo",
+      "channel": "#sales-leads-placeholder"
+    },
+    "task": {
+      "status": "prepared_demo",
+      "provider": "clickup_or_trello_placeholder"
+    },
+    "email": {
+      "status": "prepared_demo",
+      "to": "john.doe@example.com"
+    }
+  },
+  "final_status": "completed_demo"
+}

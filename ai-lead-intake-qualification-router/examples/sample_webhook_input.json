@@ -1,0 +1,11 @@
+{
+  "source": "webhook",
+  "external_id": "website-88421",
+  "name": "John Doe",
+  "email": "john.doe@example.com",
+  "company": "Northstar Manufacturing",
+  "job_title": "Operations Director",
+  "phone": "+44 20 7946 0958",
+  "message": "We want to automate lead handling across three regional teams and have budget approved for a pilot this quarter.",
+  "marketing_consent": true
+}

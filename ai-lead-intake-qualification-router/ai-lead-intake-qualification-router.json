@@ -1,0 +1,800 @@
+{
+  "name": "AI Lead Intake, Qualification & Routing",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        688,
+        -480
+      ],
+      "id": "00ce7943-10a8-4b2d-8f7b-e08d9d84827a",
+      "name": "Manual Trigger (dev)",
+      "notes": "Runnable portfolio entry point. Uses Set Demo Lead to provide a representative lead payload."
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "lead-intake-placeholder",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        688,
+        -288
+      ],
+      "id": "6281fe7e-2448-4df6-b30b-29f495ba0a3f",
+      "name": "Webhook Lead Intake (prod)",
+      "webhookId": "3b91c060-fc25-58af-9535-261f7da1bed5",
+      "notes": "Production webhook placeholder. Protect with authentication/signature validation and replace the placeholder path."
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "simple": false,
+        "filters": {
+          "labelIds": [
+            "INBOX"
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        688,
+        -80
+      ],
+      "id": "f44406bb-9ddc-4790-809f-cf101dba1724",
+      "name": "Gmail Trigger (placeholder)",
+      "disabled": true,
+      "notes": "Disabled until Gmail credentials and lead-mail filters are configured. Route only intended lead enquiries, not the full inbox."
+    },
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "GOOGLE_SHEET_ID_PLACEHOLDER",
+          "mode": "list",
+          "cachedResultName": "Lead Intake Responses"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Form Responses 1"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        688,
+        128
+      ],
+      "id": "734070a6-88fb-4e83-98d8-51065811a8c6",
+      "name": "Google Forms via Sheets (placeholder)",
+      "disabled": true,
+      "notes": "Google Forms responses are normally ingested from the linked response Sheet. Configure credentials, document and sheet."
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "be5dc38a-7e44-5c15-9784-c130343673b7",
+              "name": "source",
+              "value": "webhook",
+              "type": "string"
+            },
+            {
+              "id": "c75eb701-500a-5107-9d46-f91549fb9722",
+              "name": "external_id",
+              "value": "demo-lead-001",
+              "type": "string"
+            },
+            {
+              "id": "c350562f-924e-5450-a461-4b1d91a85a5e",
+              "name": "name",
+              "value": "Morgan Ellis",
+              "type": "string"
+            },
+            {
+              "id": "45caff37-5e07-53e3-b73d-ffeaaa883cb6",
+              "name": "email",
+              "value": "john.doe@example.com",
+              "type": "string"
+            },
+            {
+              "id": "0e2a7f2c-dc9f-50c0-b5c3-53dc0aff55e3",
+              "name": "company",
+              "value": "Northstar Manufacturing",
+              "type": "string"
+            },
+            {
+              "id": "2cb8e7af-0c26-564c-9904-9bd966630f36",
+              "name": "job_title",
+              "value": "Operations Director",
+              "type": "string"
+            },
+            {
+              "id": "17d20105-1570-50de-900a-bfdd853822ef",
+              "name": "message",
+              "value": "We need to reduce manual lead handling across three regional teams and would like to discuss an automation pilot this quarter. Budget has been approved subject to scope.",
+              "type": "string"
+            },
+            {
+              "id": "3f8ec199-0149-52b1-aed3-b332471e1ece",
+              "name": "phone",
+              "value": "+44 20 7946 0958",
+              "type": "string"
+            },
+            {
+              "id": "0be41513-f6e1-5b40-8097-f9b28815a1e6",
+              "name": "marketing_consent",
+              "value": true,
+              "type": "boolean"
+            },
+            {
+              "id": "1981b29c-e783-5dbb-ba8a-a3f2ff282cf3",
+              "name": "simulate_failure_stage",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        912,
+        -480
+      ],
+      "id": "a79eb11a-de0c-4b9f-b2aa-a21412f93d80",
+      "name": "Set Demo Lead"
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = items[0]?.json ?? {};\nconst body = raw.body && typeof raw.body === 'object' ? raw.body : raw;\nconst headers = raw.headers ?? {};\n\nconst first = (...values) => {\n  for (const value of values) {\n    if (value !== undefined && value !== null && String(value).trim()) return String(value).trim();\n  }\n  return '';\n};\n\nconst source = first(body.source, raw.source,\n  raw.threadId || raw.messageId ? 'gmail' : '',\n  raw.row_number || raw['Timestamp'] ? 'google_forms' : '',\n  'webhook').toLowerCase();\n\nconst email = first(body.email, body.Email, body.emailAddress, raw.from?.value?.[0]?.address, raw.from, raw.sender).toLowerCase();\nconst name = first(body.name, body.full_name, body['Full name'], body.Name, raw.from?.value?.[0]?.name, raw.senderName);\nconst company = first(body.company, body.organisation, body.organization, body.Company, body['Company name']);\nconst message = first(body.message, body.enquiry, body.inquiry, body.Message, body['How can we help?'], raw.textPlain, raw.snippet, raw.subject);\nconst phone = first(body.phone, body.telephone, body.Phone);\nconst jobTitle = first(body.job_title, body.jobTitle, body['Job title']);\nconst externalId = first(body.external_id, body.id, raw.messageId, raw.id, raw.row_number, `${source}:${email}:${message.slice(0, 80)}`);\n\nif (!email || !/^\\S+@\\S+\\.\\S+$/.test(email)) throw new Error('A valid lead email address is required');\nif (!message || message.length < 10) throw new Error('Lead enquiry/message is missing or too short');\n\nconst canonical = {\n  lead_id: `lead_${Buffer.from(externalId).toString('base64url').slice(0, 22)}`,\n  source,\n  source_external_id: externalId,\n  received_at: first(body.received_at, raw.date, raw.timestamp, new Date().toISOString()),\n  name,\n  email,\n  phone,\n  company,\n  job_title: jobTitle,\n  message,\n  marketing_consent: Boolean(body.marketing_consent ?? body.consent ?? false),\n  metadata: {\n    subject: first(raw.subject, body.subject),\n    form_name: first(body.form_name, body.formName),\n    user_agent: first(headers['user-agent'], headers['User-Agent']),\n    original_keys: Object.keys(body).sort(),\n  },\n  control: {\n    duplicate_key: email,\n    idempotency_key: `lead:${source}:${externalId}`,\n    retry_policy: { max_attempts: 3, backoff: 'exponential', retry_on: ['408','429','5xx','network_timeout'] },\n  },\n  simulate_failure_stage: first(body.simulate_failure_stage, raw.simulate_failure_stage),\n};\n\nreturn [{ json: canonical }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1136,
+        -176
+      ],
+      "id": "48688285-e66f-4b46-a1ff-41fe571fa2ef",
+      "name": "Normalise Lead Contract",
+      "notes": "Maps Webhook, Gmail and Google Forms/Sheets payloads into one canonical lead contract and validates minimum usable data."
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = items[0].json;\nconst prompt = `You are a B2B lead triage service. Analyse the lead and return ONLY valid JSON matching this schema:\n{\n  \"intent\": \"sales|support|partnership|recruitment|spam|other\",\n  \"intent_confidence\": 0.0,\n  \"qualification_score\": 0,\n  \"qualification_band\": \"high|medium|low|disqualified\",\n  \"qualification_reasons\": [\"...\"],\n  \"extracted\": {\n    \"budget\": \"\",\n    \"timeframe\": \"\",\n    \"need\": \"\",\n    \"authority_signal\": \"\",\n    \"location\": \"\"\n  },\n  \"recommended_route\": \"sales_priority|sales_nurture|manual_review|non_sales|discard\",\n  \"response_subject\": \"\",\n  \"response_body\": \"\",\n  \"requires_human_review\": false\n}\n\nScoring guidance:\n- 80-100: clear business need, authority/budget/timeline signals, strong fit.\n- 50-79: credible lead but missing one or more buying signals.\n- 20-49: weak/early enquiry requiring nurture or review.\n- 0-19: spam, irrelevant, unsupported, or non-sales.\nNever invent facts. Keep the response professional and concise. Do not promise pricing, delivery dates, or commitments.\n\nLead JSON:\n${JSON.stringify(lead, null, 2)}`;\nreturn [{json:{...lead,llm_prompt:prompt}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1376,
+        -176
+      ],
+      "id": "527052ff-d0d9-4ea0-ac22-ff31b82e173f",
+      "name": "Build Qualification Prompt"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://localhost:5001/completions",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "content-type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "application/json",
+        "body": "={{ JSON.stringify({ prompt: $json.llm_prompt, alias: \"general\" }) }}",
+        "options": {
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        1568,
+        -176
+      ],
+      "id": "d208fb2e-f434-49aa-9393-6cf732a160af",
+      "name": "Call Compatible LLM",
+      "onError": "continueErrorOutput",
+      "notes": "Placeholder compatible LLM endpoint. Replace URL/auth/model fields for OpenAI, Azure OpenAI, Anthropic gateway, Ollama, or client-local service."
+    },
+    {
+      "parameters": {
+        "jsCode": "const source = items[0]?.json ?? {};\nconst candidate = source.response ?? source.content ?? source.text ?? source.output ?? source.generated_text ?? source.message?.content ?? source.choices?.[0]?.message?.content ?? source.choices?.[0]?.text ?? source.data?.response ?? source.data?.content;\nif (!candidate) throw new Error(`LLM response missing expected content field. Keys: ${Object.keys(source).sort().join(', ')}`);\nlet text = typeof candidate === 'string' ? candidate.trim() : JSON.stringify(candidate);\ntext = text.replace(/^```(?:json)?\\s*/i, '').replace(/\\s*```$/, '').trim();\nlet parsed;\ntry { parsed = JSON.parse(text); } catch (error) { throw new Error(`LLM response was not valid JSON: ${error.message}`); }\nconst allowedIntent = ['sales','support','partnership','recruitment','spam','other'];\nconst allowedBand = ['high','medium','low','disqualified'];\nconst allowedRoute = ['sales_priority','sales_nurture','manual_review','non_sales','discard'];\nif (!allowedIntent.includes(parsed.intent)) throw new Error('Invalid intent returned by LLM');\nconst score = Number(parsed.qualification_score);\nif (!Number.isFinite(score) || score < 0 || score > 100) throw new Error('qualification_score must be between 0 and 100');\nif (!allowedBand.includes(parsed.qualification_band)) throw new Error('Invalid qualification_band returned by LLM');\nif (!allowedRoute.includes(parsed.recommended_route)) throw new Error('Invalid recommended_route returned by LLM');\nreturn [{json:{...$('Build Qualification Prompt').first().json, qualification:{...parsed,qualification_score:score}, llm_raw:text}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1856,
+        -240
+      ],
+      "id": "d2fa9d7a-2e99-417f-b918-ea009ea187dd",
+      "name": "Validate LLM Output",
+      "onError": "continueErrorOutput",
+      "notes": "Parses and schema-checks LLM JSON before any record, task or email action is attempted."
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead = items[0].json;\n// Replace with Airtable Search or Postgres SELECT using lead.control.duplicate_key and/or idempotency_key.\nconst demoExisting = lead.email.endsWith('@duplicate.example');\nreturn [{json:{...lead,duplicate_check:{is_duplicate:demoExisting,matched_record_id:demoExisting?'lead_existing_placeholder':null,checked_by:'demo_placeholder',match_basis:'normalised_email'}}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2144,
+        -288
+      ],
+      "id": "22648541-017c-4793-a81f-25af4d0bf4fc",
+      "name": "Check Duplicate (demo)",
+      "notes": "Runnable placeholder. Production implementation must query the durable lead store before insert/upsert."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "bfd39090-d217-56f0-a48e-fcf5cc014c3b",
+              "leftValue": "={{ $json.duplicate_check.is_duplicate }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2368,
+        -288
+      ],
+      "id": "902e789e-289d-4948-999f-c73cea99f4f2",
+      "name": "Is Duplicate?"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead=items[0].json;\nreturn [{json:{...lead,final_status:'duplicate_suppressed',audit_record:{event:'duplicate_suppressed',at:new Date().toISOString(),lead_id:lead.lead_id,matched_record_id:lead.duplicate_check.matched_record_id,idempotency_key:lead.control.idempotency_key}}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2608,
+        -416
+      ],
+      "id": "adb8b1a9-9716-4d30-8d0a-b83314766200",
+      "name": "Log Duplicate Outcome"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead=items[0].json;\nif (lead.simulate_failure_stage === 'storage') throw new Error('Simulated durable storage failure');\n// Replace with Airtable Create/Update or Postgres INSERT ... ON CONFLICT.\nreturn [{json:{...lead,storage:{status:'stored_demo',provider:'placeholder_replace_with_airtable_or_postgres',record_id:`rec_${lead.lead_id}`,stored_at:new Date().toISOString()}}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2592,
+        -144
+      ],
+      "id": "2e515af2-7be0-45ab-ba4d-2eb4f895d829",
+      "name": "Store Lead (demo)",
+      "onError": "continueErrorOutput",
+      "notes": "Runnable storage placeholder. Use an upsert/unique constraint in production, not a blind create."
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.qualification.recommended_route }}",
+                    "rightValue": "sales_priority",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "priority"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.qualification.recommended_route }}",
+                    "rightValue": "sales_nurture",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "nurture"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.qualification.recommended_route }}",
+                    "rightValue": "manual_review",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "review"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        2848,
+        -352
+      ],
+      "id": "3ecc9499-5b2e-4227-b3a3-4917bff4b1ea",
+      "name": "Route by Qualification",
+      "notes": "Priority, nurture and manual-review outputs are explicit. The fallback handles non-sales/discard routes."
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead=items[0].json;\nreturn [{json:{...lead,fulfilment_plan:{route:'priority',send_slack:true,create_task:true,send_email:true,email_requires_consent:false},branch_status:'prepared'}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        -544
+      ],
+      "id": "1504e39b-b9b9-4da9-bf38-38ff3b60f348",
+      "name": "Handle Priority Lead"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead=items[0].json;\nreturn [{json:{...lead,fulfilment_plan:{route:'nurture',send_slack:false,create_task:true,send_email:true,email_requires_consent:false},branch_status:'prepared'}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        -384
+      ],
+      "id": "48425583-f120-4101-852c-15f9695c4b70",
+      "name": "Handle Nurture Lead"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead=items[0].json;\nreturn [{json:{...lead,fulfilment_plan:{route:'manual_review',send_slack:true,create_task:true,send_email:false,email_requires_consent:false},branch_status:'prepared'}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3136,
+        -208
+      ],
+      "id": "d616a2fc-d2a0-4c26-8caf-a12dbb2d57da",
+      "name": "Handle Manual Review"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead=items[0].json;\nreturn [{json:{...lead,fulfilment_plan:{route:'non_sales',send_slack:false,create_task:false,send_email:false,email_requires_consent:false},branch_status:'prepared'}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3152,
+        -48
+      ],
+      "id": "9fee8d2e-21f2-4457-ad85-89238085a421",
+      "name": "Handle Non-Sales / Discard"
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead=items[0].json;\nconst plan=lead.fulfilment_plan;\nif (lead.simulate_failure_stage === 'actions') throw new Error('Simulated downstream action failure');\nconst actions={\n  slack: plan.send_slack ? {status:'prepared_demo',channel:'#sales-leads-placeholder',message:`${lead.qualification.qualification_band.toUpperCase()} lead: ${lead.name || lead.email} (${lead.qualification.qualification_score}/100)`} : {status:'skipped'},\n  task: plan.create_task ? {status:'prepared_demo',provider:'clickup_or_trello_placeholder',task_id:`task_${lead.lead_id}`,title:`Follow up: ${lead.company || lead.name || lead.email}`} : {status:'skipped'},\n  email: plan.send_email ? {status:'prepared_demo',to:lead.email,subject:lead.qualification.response_subject,body:lead.qualification.response_body} : {status:'skipped'}\n};\nreturn [{json:{...lead,actions,final_status:'completed_demo',completed_at:new Date().toISOString()}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3392,
+        -320
+      ],
+      "id": "feb120de-88b1-4a47-99d3-07c603fee0a0",
+      "name": "Execute Actions (demo)",
+      "onError": "continueErrorOutput",
+      "notes": "Connector-agnostic action placeholder. Replace with Slack, ClickUp/Trello and email nodes. Preserve idempotency and per-action status."
+    },
+    {
+      "parameters": {
+        "jsCode": "const lead=items[0].json;\nreturn [{json:{...lead,audit_record:{audit_type:'lead_intake_result',logged_at:new Date().toISOString(),lead_id:lead.lead_id,idempotency_key:lead.control?.idempotency_key,source:lead.source,email:lead.email,duplicate_check:lead.duplicate_check,qualification:lead.qualification,storage:lead.storage,actions:lead.actions,final_status:lead.final_status}}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3664,
+        -336
+      ],
+      "id": "04c9e1fe-8e56-46bd-b4ae-d844c6f217aa",
+      "name": "Build Audit Record",
+      "notes": "Demo audit snapshot. Replace or extend with durable execution/audit storage and retention controls."
+    },
+    {
+      "parameters": {
+        "jsCode": "const source=items[0]?.json??{};\nconst error=source.error??source;\nreturn [{json:{alert_type:'lead_workflow_failure',failed_at:new Date().toISOString(),stage:source.node?.name||source.stage||'qualification_or_fulfilment',message:error.message||error.description||source.message||'Unknown workflow failure',original_payload:source,recommended_action:'Inspect the failed execution, correct the transient/configuration issue, then replay using the same idempotency key.'}}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3696,
+        368
+      ],
+      "id": "dd5e87ef-58c4-4463-bf68-74130b9a892a",
+      "name": "Prepare Failure Alert"
+    },
+    {
+      "parameters": {
+        "jsCode": "return items.map(item => ({json:{...item.json,alert_delivery_status:'prepared_demo_replace_with_slack_email_or_incident_node'}}));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3920,
+        368
+      ],
+      "id": "7740ac7e-b68e-4cd4-bab6-a39bfaeb2211",
+      "name": "Failure Alert Output (demo)"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Manual Trigger (dev)": {
+      "main": [
+        [
+          {
+            "node": "Set Demo Lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set Demo Lead": {
+      "main": [
+        [
+          {
+            "node": "Normalise Lead Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook Lead Intake (prod)": {
+      "main": [
+        [
+          {
+            "node": "Normalise Lead Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gmail Trigger (placeholder)": {
+      "main": [
+        [
+          {
+            "node": "Normalise Lead Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Forms via Sheets (placeholder)": {
+      "main": [
+        [
+          {
+            "node": "Normalise Lead Contract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalise Lead Contract": {
+      "main": [
+        [
+          {
+            "node": "Build Qualification Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Qualification Prompt": {
+      "main": [
+        [
+          {
+            "node": "Call Compatible LLM",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call Compatible LLM": {
+      "main": [
+        [
+          {
+            "node": "Validate LLM Output",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate LLM Output": {
+      "main": [
+        [
+          {
+            "node": "Check Duplicate (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Duplicate (demo)": {
+      "main": [
+        [
+          {
+            "node": "Is Duplicate?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Duplicate?": {
+      "main": [
+        [
+          {
+            "node": "Log Duplicate Outcome",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Store Lead (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Lead (demo)": {
+      "main": [
+        [
+          {
+            "node": "Route by Qualification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by Qualification": {
+      "main": [
+        [
+          {
+            "node": "Handle Priority Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Nurture Lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Manual Review",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Handle Non-Sales / Discard",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle Priority Lead": {
+      "main": [
+        [
+          {
+            "node": "Execute Actions (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle Nurture Lead": {
+      "main": [
+        [
+          {
+            "node": "Execute Actions (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle Manual Review": {
+      "main": [
+        [
+          {
+            "node": "Execute Actions (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Handle Non-Sales / Discard": {
+      "main": [
+        [
+          {
+            "node": "Execute Actions (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Actions (demo)": {
+      "main": [
+        [
+          {
+            "node": "Build Audit Record",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Failure Alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Failure Alert": {
+      "main": [
+        [
+          {
+            "node": "Failure Alert Output (demo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "382b7916-5e1f-4b2f-b6df-61f96b26ca74",
+  "meta": {
+    "instanceId": "cea78b7fcbd41a1033774b123868033e862a5358a53460a076e07c8e4289f11d"
+  },
+  "id": "0xdMmnSGTYsqZPrH",
+  "tags": []
+}

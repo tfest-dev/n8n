@@ -1,0 +1,15 @@
+{
+  "lead_id": "lead_ZHVwbGljYXRl",
+  "email": "existing@duplicate.example",
+  "duplicate_check": {
+    "is_duplicate": true,
+    "matched_record_id": "lead_existing_placeholder",
+    "checked_by": "demo_placeholder",
+    "match_basis": "normalised_email"
+  },
+  "final_status": "duplicate_suppressed",
+  "audit_record": {
+    "event": "duplicate_suppressed",
+    "matched_record_id": "lead_existing_placeholder"
+  }
+}
